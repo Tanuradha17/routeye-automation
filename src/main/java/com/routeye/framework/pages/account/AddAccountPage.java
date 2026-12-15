@@ -30,6 +30,7 @@ public class AddAccountPage extends BasePage {
     }
 
     public void fillAndSubmit(AccountRequest request) {
+    	waitUtils.waitForVisible(accountNameInput);
         selectFromSearchableDropdown(clientNameCombobox, request.getClientName(), request.getClientName());
 
         type(accountNameInput, request.getAccountName());

@@ -21,6 +21,8 @@ public class RoleListPage extends BasePage {
     }
 
     public RoleListPage goToRolesTab() {
+    	waitUtils.waitForClickable(rolesTab);
+    	
         click(rolesTab);
         return this;
     }

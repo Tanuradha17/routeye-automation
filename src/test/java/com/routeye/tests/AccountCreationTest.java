@@ -6,15 +6,24 @@ import com.routeye.framework.pages.LoginPage;
 import com.routeye.framework.pages.NavigationBar;
 import com.routeye.framework.pages.account.AccountListPage;
 import com.routeye.framework.pages.account.AddAccountPage;
+import com.routeye.tests.ClientCreationTest.ClientData;
+
 import org.testng.annotations.Test;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
 public class AccountCreationTest extends BaseTest {
+	
+	 public class AccountName {
+         
+	      	private static final String uniqueNumber = String.valueOf(System.currentTimeMillis()).substring(11);
+	        public static String uniqueAccountName = ConfigReader.get("account.name") + "-" + uniqueNumber;
+	      }
 
     private static final DateTimeFormatter DATETIME_LOCAL_FORMAT =
             DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm");
+	
 
     @Test(description = "Log in and create a new account under an existing client")
     public void createNewAccount() {
@@ -31,8 +40,9 @@ public class AccountCreationTest extends BaseTest {
         String validityEnd = LocalDateTime.of(2026, 7, 30, 18, 0).format(DATETIME_LOCAL_FORMAT);
 
         AccountRequest request = new AccountRequest()
+                //.setClientName(ClientData.uniqueClientName)       //ClientData.uniqueClientName
                 .setClientName(ConfigReader.get("client.name"))
-                .setAccountName(ConfigReader.get("account.name"))
+                .setAccountName(AccountName.uniqueAccountName)
                 .setContactName(ConfigReader.get("account.contact.name"))
                 .setContactNo(ConfigReader.get("account.contact.no"))
                 .setStateName(ConfigReader.get("account.state"))

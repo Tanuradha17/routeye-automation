@@ -2,8 +2,9 @@ package com.routeye.tests;
 
 import com.routeye.framework.core.DriverFactory;
 import org.openqa.selenium.WebDriver;
-import org.testng.annotations.AfterMethod;
-import org.testng.annotations.BeforeMethod;
+import org.testng.annotations.AfterClass;
+import org.testng.annotations.BeforeClass;
+
 
 /**
  * All test classes extend this. It gives each @Test method its own
@@ -13,13 +14,13 @@ public class BaseTest {
 
     protected WebDriver driver;
 
-    @BeforeMethod(alwaysRun = true)
+    @BeforeClass(alwaysRun = true)
     public void setUp() {
         DriverFactory.initDriver();
         driver = DriverFactory.getDriver();
     }
 
-    @AfterMethod(alwaysRun = true)
+    @AfterClass(alwaysRun = true)
     public void tearDown() {
         DriverFactory.quitDriver();
     }

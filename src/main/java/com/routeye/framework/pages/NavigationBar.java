@@ -1,6 +1,8 @@
 package com.routeye.framework.pages;
 
 import org.openqa.selenium.By;
+import com.routeye.framework.pages.geolocation.GeoLocationListPage;
+
 import org.openqa.selenium.WebDriver;
 
 public class NavigationBar extends BasePage {
@@ -20,6 +22,9 @@ private final By settingsLink = By.cssSelector("a[href='/settings']");
 
 private final By accountLink = By.cssSelector("a[href='/account']");
 
+//Sidebar item "GEO-LOCATION & ROUTES" -> routeye.com/geo-location
+private final By geoLocationLink = By.cssSelector("a[href^='/geo-location']");
+
 public void goToSettings() {
     click(settingsLink);
 }
@@ -27,4 +32,11 @@ public void goToSettings() {
 public void goToAccount() {
     click(accountLink);
 }
+
+
+public GeoLocationListPage goToGeoLocation() {
+    click(geoLocationLink);
+    return new GeoLocationListPage(driver);
+}
+
 }

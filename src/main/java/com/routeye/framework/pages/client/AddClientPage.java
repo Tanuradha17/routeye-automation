@@ -32,6 +32,7 @@ public class AddClientPage extends BasePage {
     private final By aadharNumberInput = By.cssSelector("input[placeholder='123456789012']");
     private final By gstNumberInput    = By.cssSelector("input[placeholder='22AAAAA0000A1Z5']");
     private final By cityNameInput     = By.cssSelector("input[placeholder='Enter city name']");
+    private final By remarkInput       = By.cssSelector("#input-71cfl2r9a");
 
     private final By stateCombobox =
             By.xpath("//span[normalize-space()='Select State']/ancestor::div[@role='combobox']");
@@ -39,6 +40,21 @@ public class AddClientPage extends BasePage {
             By.xpath("//span[normalize-space()='Select Status']/ancestor::div[@role='combobox']");
 
     private final By saveButton = By.xpath("//button[normalize-space()='Save']");
+    
+    
+//    private final By searchBox = By.xpath("//input[@placeholder='Search for client']");
+//    private final By exportButton = By.xpath("//span[normalize-space()='Export']");
+//    
+//    private final By columnSetting = By.xpath("//span[normalize-space()='Columns']");
+//    private final By showAll = By.xpath("//button[normalize-space()='Show All']");
+//    private final By hideAll = By.xpath("//button[normalize-space()='Hide All']");
+//    private final By resetButton = By.xpath("//button[normalize-space()='Reset']");
+//    private final By crossButton = By.cssSelector("button[class='text-gray-400 hover:text-gray-600'] svg");
+
+    
+    
+  
+    
 
     public AddClientPage(WebDriver driver) {
         super(driver);
@@ -56,6 +72,7 @@ public class AddClientPage extends BasePage {
         typeIfPresent(panNumberInput, request.getPanNumber());
         typeIfPresent(aadharNumberInput, request.getAadharNumber());
         typeIfPresent(gstNumberInput, request.getGstNumber());
+        typeIfPresent(remarkInput, request.getRemark());
 
         selectFromSearchableDropdown(stateCombobox, request.getStateName(), request.getStateName());
         type(cityNameInput, request.getCityName());
