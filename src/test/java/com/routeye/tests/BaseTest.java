@@ -1,27 +1,46 @@
 package com.routeye.tests;
 
+import com.routeye.framework.config.ConfigReader;
 import com.routeye.framework.core.DriverFactory;
+import com.routeye.framework.pages.LoginPage;
 import org.openqa.selenium.WebDriver;
-import org.testng.annotations.AfterClass;
-import org.testng.annotations.BeforeClass;
+import org.testng.annotations.AfterSuite;
+import org.testng.annotations.BeforeMethod;
+import org.testng.annotations.BeforeSuite;
 
-
-/**
- * All test classes extend this. It gives each @Test method its own
- * fresh WebDriver instance and always quits it afterwards, even on failure.
- */
 public class BaseTest {
 
-    protected WebDriver driver;
+    protected static WebDriver driver;
+    private static boolean loggedIn = false;
 
-    @BeforeClass(alwaysRun = true)
-    public void setUp() {
+    @BeforeSuite(alwaysRun = true)
+    public void suiteSetUp() {
         DriverFactory.initDriver();
         driver = DriverFactory.getDriver();
+        loggedIn = false;
     }
 
-    @AfterClass(alwaysRun = true)
-    public void tearDown() {
+    @BeforeMethod(alwaysRun = true)
+    public void ensureDriverReady() {
+        if (driver == null) {
+            DriverFactory.initDriver();
+            driver = DriverFactory.getDriver();
+            loggedIn = false;
+        }
+    }
+
+    protected void ensureLoggedIn() {
+        if (!loggedIn) {
+            new LoginPage(driver).loginUsingSavedSessionOrCredentials(
+                    ConfigReader.get("test.username"), ConfigReader.get("test.password"));
+            loggedIn = true;
+        }
+    }
+
+    @AfterSuite(alwaysRun = true)
+    public void suiteTearDown() {
         DriverFactory.quitDriver();
+        driver = null;
+        loggedIn = false;
     }
 }

@@ -1,12 +1,13 @@
 package com.routeye.tests;
 
 import com.routeye.framework.config.ConfigReader;
+
 import com.routeye.framework.models.AccountRequest;
 import com.routeye.framework.pages.LoginPage;
 import com.routeye.framework.pages.NavigationBar;
 import com.routeye.framework.pages.account.AccountListPage;
 import com.routeye.framework.pages.account.AddAccountPage;
-import com.routeye.tests.ClientCreationTest.ClientData;
+
 
 import org.testng.annotations.Test;
 

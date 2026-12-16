@@ -1,0 +1,24 @@
+<!--
+
+  Runs every Monitoring test with one click, one class after another.
+  verbose="2" makes the Console print a PASSED / FAILED line for every test,
+  with the reason for each failure.
+
+  To run the three classes at the SAME time instead, change the <suite ...> line to:
+      <suite name="Monitoring Suite" verbose="2" parallel="classes" thread-count="3">
+  (use "classes", never "methods": tests in one class share a browser variable)
+-->
+<suite name="Monitoring Suite" verbose="2">
+<listeners>
+<listener class-name="com.routeye.framework.listeners.TestListener"/>
+<listener class-name="com.routeye.framework.listeners.FailurePrinter"/>
+</listeners>
+<test name="Monitoring">
+<classes>
+<class name="com.routeye.tests.MonitoringTest"/>
+<class name="com.routeye.tests.AssetDetailsTest"/>
+<class name="com.routeye.tests.MonitoringExportTest"/>
+<class name="com.routeye.tests.MonitoringAdvancedFilterTest"/>
+</classes>
+</test>
+</suite>
