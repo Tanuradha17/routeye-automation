@@ -35,7 +35,7 @@ import java.util.Arrays;
  * on whatever clients already exist (values are read from the table at run time,
  * nothing is hard-coded), so it runs the same on dev and UAT.
  */
-public class ClientModuleTest extends BaseTest {
+public class _2ClientModuleTest extends BaseTest {
 
     private static final String COL_ID = "CLIENT ID";
     private static final String COL_NAME = "CLIENT NAME";
@@ -508,7 +508,7 @@ public class ClientModuleTest extends BaseTest {
 
         // Validate CSV headers
         List<String> headers = rows.get(0).stream()
-                .map(ClientModuleTest::squash)
+                .map(_2ClientModuleTest::squash)
                 .collect(Collectors.toList());
 
         for (Object[] column : clientColumns()) {
@@ -517,7 +517,7 @@ public class ClientModuleTest extends BaseTest {
             String aliases = (String) column[1];
 
             boolean found = Arrays.stream(aliases.split("\\|"))
-                    .map(ClientModuleTest::squash)
+                    .map(_2ClientModuleTest::squash)
                     .anyMatch(headers::contains);
 
             Assert.assertTrue(found,
@@ -538,7 +538,7 @@ public class ClientModuleTest extends BaseTest {
         // Validate client IDs
         String allCsvContent = rows.stream()
                 .flatMap(List::stream)
-                .map(ClientModuleTest::squash)
+                .map(_2ClientModuleTest::squash)
                 .collect(Collectors.joining(" "));
 
         for (String id : visibleIds) {
@@ -563,7 +563,7 @@ public class ClientModuleTest extends BaseTest {
                 List<List<String>> csvRows = DownloadUtils.readCsv(file);
 
                 exportedContent = csvRows.get(0).stream()
-                        .map(ClientModuleTest::squash)
+                        .map(_2ClientModuleTest::squash)
                         .collect(Collectors.joining(" "));
                 break;
 
@@ -584,7 +584,7 @@ public class ClientModuleTest extends BaseTest {
             String aliases = (String) column[1];
 
             boolean found = Arrays.stream(aliases.split("\\|"))
-                    .map(ClientModuleTest::squash)
+                    .map(_2ClientModuleTest::squash)
                     .anyMatch(normalizedContent::contains);
 
             Assert.assertTrue(found,
