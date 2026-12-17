@@ -1,16 +1,12 @@
-package com.routeye.framework.pages.device;
+package com.routeye.framework.pages.client;
 
-import com.routeye.framework.pages.BasePage;
 import org.openqa.selenium.By;
 import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebDriver;
 
-/**
- * Settings -> Devices: the device model list, with its toolbar
- * (search, Import, Export, + Add). Call NavigationBar.goToSettings() first,
- * then goToDevicesTab() here.
- */
-public class DeviceListPage extends BasePage {
+import com.routeye.framework.pages.BasePage;
+
+public class SettingListPage extends BasePage {
 
     /** Export menu options, with the file extension(s) each one should download as. */
     public enum ExportFormat {
@@ -34,26 +30,26 @@ public class DeviceListPage extends BasePage {
     private final By exportButton = By.xpath("//span[normalize-space()='Export']");
     private final By searchInput = By.cssSelector("input[placeholder='Search for device']");
 
-    public DeviceListPage(WebDriver driver) {
+    public SettingListPage(WebDriver driver) {
         super(driver);
     }
 
-    public DeviceListPage goToDevicesTab() {
+    public SettingListPage goToDevicesTab() {
         click(devicesTab);
         return this;
     }
 
     /** @return a fresh AddDevicePage, since clicking this opens the Add Device form */
-    public AddDevicePage clickAdd() {
+    public AddSettingPage clickAdd() {
         click(addButton);
-        return new AddDevicePage(driver);
+        return new AddSettingPage(driver);
     }
 
     /**
      * Waits until the list toolbar is showing. After saving a device this
      * doubles as the check that the app returned to the list.
      */
-    public DeviceListPage waitUntilLoaded() {
+    public SettingListPage waitUntilLoaded() {
         waitUtils.waitForVisible(exportButton);
         return this;
     }
@@ -87,3 +83,4 @@ public class DeviceListPage extends BasePage {
         return By.xpath("//*[normalize-space(text())='" + deviceModelName + "']");
     }
 }
+

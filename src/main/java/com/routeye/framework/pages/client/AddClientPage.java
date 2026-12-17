@@ -42,19 +42,6 @@ public class AddClientPage extends BasePage {
     private final By saveButton = By.xpath("//button[normalize-space()='Save']");
     
     
-//    private final By searchBox = By.xpath("//input[@placeholder='Search for client']");
-//    private final By exportButton = By.xpath("//span[normalize-space()='Export']");
-//    
-//    private final By columnSetting = By.xpath("//span[normalize-space()='Columns']");
-//    private final By showAll = By.xpath("//button[normalize-space()='Show All']");
-//    private final By hideAll = By.xpath("//button[normalize-space()='Hide All']");
-//    private final By resetButton = By.xpath("//button[normalize-space()='Reset']");
-//    private final By crossButton = By.cssSelector("button[class='text-gray-400 hover:text-gray-600'] svg");
-
-    
-    
-  
-    
 
     public AddClientPage(WebDriver driver) {
         super(driver);
