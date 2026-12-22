@@ -11,8 +11,9 @@ import org.testng.ITestContext;
 import org.testng.ITestListener;
 import org.testng.ITestResult;
 
-import java.util.HashMap;
+import java.util.Arrays;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Wire this up in testng.xml under <listeners>. It:
@@ -23,7 +24,7 @@ import java.util.Map;
 public class TestListener implements ITestListener {
 
     private static ExtentReports extent;
-    private static final Map<Long, ExtentTest> testMap = new HashMap<>();
+    private static final Map<ITestResult, ExtentTest> testMap = new ConcurrentHashMap<>();
 
     private static synchronized ExtentReports getExtent() {
         if (extent == null) {
@@ -42,20 +43,42 @@ public class TestListener implements ITestListener {
         getExtent();
     }
 
+    /**
+     * The name shown in the report: the test case id and title from @Test(description = ...) when there is
+     * one (e.g. "TC_MON_203 | Speed filter ..."), otherwise the method name. A data-driven case shows the
+     * row it ran with, e.g. "... [Less than]", so every run of it is told apart.
+     */
+    private static String reportName(ITestResult result) {
+        String name = result.getMethod().getDescription();
+        if (name == null || name.isBlank()) {
+            name = result.getMethod().getMethodName();
+        }
+        Object[] parameters = result.getParameters();
+        if (parameters != null && parameters.length > 0) {
+            name += " " + Arrays.toString(parameters);
+        }
+        return name;
+    }
+
+    /** The report entry of this test; creates one if the test was skipped before it ever started. */
+    private static ExtentTest currentTest(ITestResult result) {
+        return testMap.computeIfAbsent(result, r -> getExtent().createTest(reportName(r)));
+    }
+
     @Override
     public void onTestStart(ITestResult result) {
-        ExtentTest test = getExtent().createTest(result.getMethod().getMethodName());
-        testMap.put(Thread.currentThread().getId(), test);
+        ExtentTest test = getExtent().createTest(reportName(result));
+        testMap.put(result, test);
     }
 
     @Override
     public void onTestSuccess(ITestResult result) {
-        testMap.get(Thread.currentThread().getId()).log(Status.PASS, "Test passed");
+        currentTest(result).log(Status.PASS, "Test passed");
     }
 
     @Override
     public void onTestFailure(ITestResult result) {
-        ExtentTest test = testMap.get(Thread.currentThread().getId());
+        ExtentTest test = currentTest(result);
         test.log(Status.FAIL, result.getThrowable());
 
         try {
@@ -70,7 +93,8 @@ public class TestListener implements ITestListener {
 
     @Override
     public void onTestSkipped(ITestResult result) {
-        testMap.get(Thread.currentThread().getId()).log(Status.SKIP, "Test skipped");
+        Throwable reason = result.getThrowable();
+        currentTest(result).log(Status.SKIP, reason == null ? "Test skipped" : "Test skipped: " + reason.getMessage());
     }
 
     @Override

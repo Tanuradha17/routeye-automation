@@ -3,6 +3,7 @@ package com.routeye.framework.pages.monitoring;
 import com.routeye.framework.config.ConfigReader;
 import com.routeye.framework.pages.BasePage;
 import com.routeye.framework.utils.PageWaits;
+import com.routeye.framework.utils.UiPacer;
 import org.openqa.selenium.By;
 import org.openqa.selenium.ElementNotInteractableException;
 import org.openqa.selenium.JavascriptExecutor;
@@ -10,6 +11,7 @@ import org.openqa.selenium.Keys;
 import org.openqa.selenium.NoSuchElementException;
 import org.openqa.selenium.StaleElementReferenceException;
 import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebDriverException;
 import org.openqa.selenium.WebElement;
 
 import java.util.ArrayList;
@@ -61,7 +63,16 @@ public class MonitoringPage extends BasePage {
     private final By assetInfoTab = By.xpath("//*[normalize-space(text())='Asset Info']");
     private final By assetAlertsTab = By.xpath("//*[normalize-space(text())='Asset Alerts']");
 
-    private final By liveTrackingButton = By.cssSelector("button[data-tooltip-content='Live Tracking']");
+    // The Live Tracking button lives INSIDE the Asset Details panel, below the asset's details, so it
+    // only exists once an asset has been selected. Its markup:
+    //   <button data-tooltip-id="live-tracking" data-tooltip-content="Live Tracking" ...>
+    //       <span class="material-symbols-outlined ...">share_location</span></button>
+    // Matched by tooltip id, tooltip text OR its icon, so a change to one of them does not break it.
+    private final By liveTrackingButton = By.xpath("//button[@data-tooltip-id='live-tracking'"
+            + " or @data-tooltip-content='Live Tracking'"
+            + " or .//span[normalize-space()='share_location']]");
+    // The right-hand panel that replaces Asset Details after Send Command is clicked
+    private final By commandPanelHeading = By.xpath("//*[normalize-space(text())='Select a command to send']");
     private final By trackplayButton = By.cssSelector("button[data-tooltip-content='Trackplay']");
     private final By sendCommandButton = By.cssSelector("button[data-tooltip-content='Send Command']");
 
@@ -96,14 +107,16 @@ public class MonitoringPage extends BasePage {
      * Asset Details panel is open, or the list is not on its first page.
      */
     public MonitoringPage openWithoutReloading() {
+        // Every check here is instant (existsNow). With the old driver.findElements(...) a PANEL THAT IS
+        // NOT OPEN made this method sit for the whole 20 second implicit wait before answering "closed".
         boolean cleanEnough = getCurrentUrl().toLowerCase().contains("/monitoring")
-                && !driver.findElements(chip(ALL_DEVICES)).isEmpty()
-                && driver.findElements(assetDetailsHeading).isEmpty();
+                && existsNow(chip(ALL_DEVICES))
+                && !isSidePanelOpen();
         int[] summary = cleanEnough ? paginationSummary() : null;
         if (!cleanEnough || (summary != null && summary[0] != 1)) {
             return open();
         }
-        String typed = driver.findElement(searchInput).getAttribute("value");
+        String typed = waitUtils.waitForVisible(searchInput).getAttribute("value");
         if (typed != null && !typed.isEmpty()) {
             search("");
         }
@@ -126,6 +139,16 @@ public class MonitoringPage extends BasePage {
         return this;
     }
 
+    /** True if the Asset Details panel or the Send Command panel is open on the right. Instant. */
+    public boolean isSidePanelOpen() {
+        return isShownNow(assetDetailsHeading) || isShownNow(commandPanelHeading);
+    }
+
+    /** True if the Asset Details panel is open (an asset is selected). Instant. */
+    public boolean isAssetDetailsOpen() {
+        return isShownNow(assetDetailsHeading);
+    }
+
     /** True if a full-screen popup / loading layer (a fixed, inset-0, z-50 box) is on the page. */
     private boolean isOverlayShowing() {
         Object count = ((JavascriptExecutor) driver).executeScript(
@@ -135,7 +158,8 @@ public class MonitoringPage extends BasePage {
 
     /** True if we are on the Monitoring page (URL and chips). */
     public boolean isOpen() {
-        return PageWaits.urlContains(driver, "/monitoring") && isDisplayed(chip(ALL_DEVICES));
+        return PageWaits.urlContains(driver, "/monitoring")
+                && PageWaits.until(driver, () -> isShownNow(chip(ALL_DEVICES)));
     }
 
     /** Browser Back, then waits for Monitoring to load again. */
@@ -159,7 +183,7 @@ public class MonitoringPage extends BasePage {
     public Integer chipCount(String name) {
         for (int attempt = 0; attempt < 3; attempt++) {
             try {
-                List<WebElement> badges = driver.findElements(chipCountLocator(name));
+                List<WebElement> badges = withoutImplicitWait(() -> driver.findElements(chipCountLocator(name)));
                 if (badges.isEmpty()) {
                     return null;
                 }
@@ -175,7 +199,9 @@ public class MonitoringPage extends BasePage {
     /** Clicks a chip and waits until it is the selected one. */
     public boolean selectChip(String name) {
         clickChip(name);
-        return PageWaits.until(driver, () -> isChipSelected(name));
+        boolean selected = PageWaits.until(driver, () -> isChipSelected(name));
+        UiPacer.result(driver, name + " chip selected - list refreshed");
+        return selected;
     }
 
     /**
@@ -191,6 +217,7 @@ public class MonitoringPage extends BasePage {
                 WebElement element = waitUtils.waitForVisible(chip(name));
                 js.executeScript("arguments[0].scrollIntoView({block: 'nearest', inline: 'center'});", element);
                 PageWaits.until(driver, () -> isOnTop(element));
+                UiPacer.act(driver, element, "Click status chip: " + name);
                 element.click();
                 return;
             } catch (StaleElementReferenceException | ElementNotInteractableException e) {
@@ -212,7 +239,7 @@ public class MonitoringPage extends BasePage {
     }
 
     public boolean isChipSelected(String name) {
-        List<WebElement> found = driver.findElements(chip(name));
+        List<WebElement> found = withoutImplicitWait(() -> driver.findElements(chip(name)));
         return !found.isEmpty() && "true".equals(found.get(0).getAttribute("aria-selected"));
     }
 
@@ -221,6 +248,7 @@ public class MonitoringPage extends BasePage {
     /** Types into "Search for assets" like a user would (select all, then type). Empty text clears it. */
     public void search(String term) {
         WebElement box = waitUtils.waitForVisible(searchInput);
+        UiPacer.act(driver, box, term.isEmpty() ? "Clear the search box" : "Search for assets: " + term);
         box.click();
         box.sendKeys(Keys.chord(Keys.CONTROL, "a"));
         box.sendKeys(term.isEmpty() ? Keys.BACK_SPACE : term);
@@ -231,7 +259,9 @@ public class MonitoringPage extends BasePage {
     /** IMEIs of the cards currently on the page, top to bottom. */
     public List<String> cardImeis() {
         List<String> imeis = new ArrayList<>();
-        for (WebElement card : driver.findElements(assetCards)) {
+        // instant look: with no cards on screen (a search that matches nothing) a normal findElements would sit
+        // out the whole 20 second implicit wait just to answer "none"
+        for (WebElement card : withoutImplicitWait(() -> driver.findElements(assetCards))) {
             try {
                 String line = card.findElement(
                         By.xpath(".//div[starts-with(normalize-space(),'IMEI:')]")).getText();
@@ -247,6 +277,11 @@ public class MonitoringPage extends BasePage {
         return PageWaits.until(driver, () -> cardImeis().contains(imei));
     }
 
+    /** Waits until the list shows no asset cards at all (a search that matches nothing). */
+    public boolean waitUntilNoCards() {
+        return PageWaits.until(driver, () -> cardImeis().isEmpty());
+    }
+
     public boolean waitUntilCardsExclude(String imei) {
         return PageWaits.until(driver, () -> !cardImeis().contains(imei));
     }
@@ -257,8 +292,9 @@ public class MonitoringPage extends BasePage {
 
     /** Clicks the card with this IMEI and waits for the Asset Details panel. */
     public MonitoringPage selectAsset(String imei) {
-        click(By.xpath(cardXPath(imei)));
+        clickStep(By.xpath(cardXPath(imei)), "Select asset card, IMEI " + imei);
         waitUtils.waitForVisible(assetDetailsHeading);
+        UiPacer.result(driver, "Asset Details opened for " + imei);
         return this;
     }
 
@@ -304,11 +340,13 @@ public class MonitoringPage extends BasePage {
     }
 
     public void goToNextPage() {
-        click(nextPageButton);
+        clickStep(nextPageButton, "Go to the next page of assets");
+        UiPacer.result(driver, "Next page showing");
     }
 
     public void goToPreviousPage() {
-        click(previousPageButton);
+        clickStep(previousPageButton, "Go to the previous page of assets");
+        UiPacer.result(driver, "Previous page showing");
     }
 
     public boolean isPreviousPageEnabled() {
@@ -319,8 +357,8 @@ public class MonitoringPage extends BasePage {
 
     /** Opens the download menu and clicks the format: "CSV", "XLSX" or "PDF". */
     public void export(String format) {
-        click(downloadButton);
-        click(By.xpath("//button[normalize-space()='" + format + "']"));
+        clickStep(downloadButton, "Open the Download menu");
+        clickStep(By.xpath("//button[normalize-space()='" + format + "']"), "Download as " + format);
     }
 
     // ------------------------------------------------------------------ Asset Details panel
@@ -331,16 +369,13 @@ public class MonitoringPage extends BasePage {
 
     /** True if an element showing exactly this text is visible. */
     public boolean isTextShown(String text) {
-        return isDisplayed(visibleText(text));
+        return PageWaits.until(driver, () -> isShownNow(visibleText(text)));
     }
 
     /** True if nothing showing exactly this text is visible (waits for it to go). */
     public boolean isTextHidden(String text) {
-        try {
-            return waitUtils.waitForInvisible(visibleText(text));
-        } catch (org.openqa.selenium.TimeoutException e) {
-            return false;
-        }
+        // waitForInvisible used to cost the full 20 second implicit wait every time the text WAS gone
+        return PageWaits.until(driver, () -> !isShownNow(visibleText(text)));
     }
 
     /** Waits until at least this many elements on the page show exactly this text. */
@@ -349,16 +384,40 @@ public class MonitoringPage extends BasePage {
     }
 
     public void openAssetAlertsTab() {
-        click(assetAlertsTab);
+        clickStep(assetAlertsTab, "Open the Asset Alerts tab");
     }
 
     public void openAssetInfoTab() {
-        click(assetInfoTab);
+        clickStep(assetInfoTab, "Open the Asset Info tab");
     }
 
-    /** Live Tracking button: redirects to the live tracking module. */
+    /**
+     * True if the Live Tracking button is on screen right now. It is part of the Asset Details
+     * panel, so this is false until an asset has been selected.
+     */
+    public boolean isLiveTrackingButtonShown() {
+        return isShownNow(liveTrackingButton);
+    }
+
+    /** Waits (up to explicit.wait) for the Live Tracking button to appear in the Asset Details panel. */
+    public boolean waitUntilLiveTrackingButtonShown() {
+        return PageWaits.until(driver, this::isLiveTrackingButtonShown);
+    }
+
+    /**
+     * Live Tracking button: redirects to the live tracking module.
+     *
+     * The button is inside the Asset Details panel (below the asset's details), so an asset must
+     * be selected first. If none is, this says so instead of failing with a vague "not found".
+     * The panel is longer than the screen, so the button is scrolled into view before the click.
+     */
     public void openLiveTracking() {
-        click(liveTrackingButton);
+        if (!waitUntilLiveTrackingButtonShown()) {
+            throw new IllegalStateException("The Live Tracking button is not on screen. It is inside the "
+                    + "Asset Details panel, which only opens after an asset is selected "
+                    + "(Asset Details open: " + isAssetDetailsOpen() + ", page: " + getCurrentUrl() + ")");
+        }
+        clickStep(liveTrackingButton, "Click Live Tracking (in Asset Details)");
     }
 
     /** True once the browser has left the Monitoring page. */
@@ -368,13 +427,140 @@ public class MonitoringPage extends BasePage {
 
     /** Trackplay button: redirects to Trackplay, pre-searched for the selected asset. */
     public TrackplayPage openTrackplay() {
-        click(trackplayButton);
+        clickStep(trackplayButton, "Click Trackplay (in Asset Details)");
         return new TrackplayPage(driver);
     }
 
     /** Send Command button: opens the command page for the selected asset. */
     public CommandPage openSendCommand() {
-        click(sendCommandButton);
+        clickStep(sendCommandButton, "Click Send Command (in Asset Details)");
         return new CommandPage(driver);
+    }
+
+    // ------------------------------------------------------------------ bell (notifications)
+
+    // The bell icon in the top bar: a feather "bell" drawn with two paths.
+    private final By bellIcon = By.xpath("//*[name()='svg'][*[name()='path'"
+            + " and @d='M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9']]");
+    private boolean notificationsOpen = false;
+    private List<String> lastNotifications = new ArrayList<>();
+
+    /** Every non-empty line of text on the page right now. */
+    public List<String> pageLines() {
+        List<String> lines = new ArrayList<>();
+        for (String line : driver.findElement(By.tagName("body")).getText().split("\\R")) {
+            String trimmed = line.trim();
+            if (!trimmed.isEmpty()) {
+                lines.add(trimmed);
+            }
+        }
+        return lines;
+    }
+
+    /** The lines in "after" that are not in "before" (each line in "before" cancels one in "after"). */
+    public static List<String> newLines(List<String> before, List<String> after) {
+        List<String> fresh = new ArrayList<>(after);
+        for (String line : before) {
+            fresh.remove(line);
+        }
+        return fresh;
+    }
+
+    /**
+     * The bell in the TOP BAR. The left menu's ALERTS item is drawn with the very same bell icon, and it comes
+     * first on the page, so "the first bell" is the menu item - clicking it opens the Alerts module. The menu is
+     * at the far left and the top-bar bell at the right, so the right-most displayed bell is the one wanted.
+     */
+    private WebElement displayedBell() {
+        return withoutImplicitWait(() -> {
+            JavascriptExecutor js = (JavascriptExecutor) driver;
+            WebElement best = null;
+            double bestLeft = -1;
+            for (WebElement icon : driver.findElements(bellIcon)) {
+                try {
+                    if (!icon.isDisplayed()) {
+                        continue;
+                    }
+                    Object left = js.executeScript("return arguments[0].getBoundingClientRect().left;", icon);
+                    double x = left instanceof Number ? ((Number) left).doubleValue() : 0;
+                    if (best == null || x > bestLeft) {
+                        best = icon;
+                        bestLeft = x;
+                    }
+                } catch (StaleElementReferenceException e) {
+                    // re-rendered while we looked - ignore this one
+                }
+            }
+            return best;
+        });
+    }
+
+    private void clickBell(String what) {
+        PageWaits.until(driver, () -> displayedBell() != null);
+        WebElement icon = displayedBell();
+        if (icon == null) {
+            throw new IllegalStateException("The bell (notification) icon is not on screen: " + getCurrentUrl());
+        }
+        JavascriptExecutor js = (JavascriptExecutor) driver;
+        Object holder = js.executeScript(
+                "return arguments[0].closest('button,[role=button],a') || arguments[0].parentElement;", icon);
+        UiPacer.act(driver, holder instanceof WebElement ? (WebElement) holder : icon, what);
+        try {
+            icon.click();
+        } catch (WebDriverException e) {
+            // an SVG has no .click(): send the click event to it, so it reaches the button around it
+            js.executeScript("arguments[0].dispatchEvent(new MouseEvent('click',"
+                    + "{bubbles:true,cancelable:true,view:window}));", icon);
+        }
+        pause(400);
+        if (!getCurrentUrl().toLowerCase().contains("/monitoring")) {
+            throw new IllegalStateException("Clicking the bell left Monitoring and opened " + getCurrentUrl()
+                    + " - the wrong icon was clicked. The notification list should open on the Monitoring page.");
+        }
+    }
+
+    /**
+     * Clicks the bell and returns the lines its notification list shows (the lines that were not on the page
+     * before the click). Waits up to 6 seconds for the list to appear; an empty list is returned if it shows nothing.
+     */
+    public List<String> openNotifications() {
+        List<String> closed = pageLines();
+        clickBell("Click the bell icon (notifications)");
+        notificationsOpen = true;
+        long end = System.currentTimeMillis() + 6000;
+        List<String> panel = new ArrayList<>();
+        do {
+            panel = newLines(closed, pageLines());
+            if (!panel.isEmpty()) {
+                break;
+            }
+            pause(300);
+        } while (System.currentTimeMillis() < end);
+        lastNotifications = panel;
+        UiPacer.result(driver, panel.isEmpty() ? "The bell shows no notifications"
+                : "The bell shows " + panel.size() + " line(s) of notifications");
+        return panel;
+    }
+
+    /** Closes the notification list again: clicks the bell, and presses Escape if it is still showing. */
+    public void closeNotifications() {
+        if (!notificationsOpen) {
+            return;
+        }
+        notificationsOpen = false;
+        clickBell("Close the notifications (click the bell again)");
+        pause(600);
+        if (!lastNotifications.isEmpty() && pageLines().containsAll(lastNotifications)) {
+            driver.findElement(By.tagName("body")).sendKeys(Keys.ESCAPE);
+            pause(400);
+        }
+    }
+
+    private static void pause(long millis) {
+        try {
+            Thread.sleep(millis);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
     }
 }

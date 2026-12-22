@@ -1,24 +1,42 @@
 <!--
 
-  Runs every Monitoring test with one click, one class after another.
-  verbose="2" makes the Console print a PASSED / FAILED line for every test,
+  Runs every Monitoring test case with one click, in priority order (chips, asset details, export, filters).
+  verbose="2" makes the Console print a PASSED / FAILED line for every test case,
   with the reason for each failure.
 
-  To run the three classes at the SAME time instead, change the <suite ...> line to:
-      <suite name="Monitoring Suite" verbose="2" parallel="classes" thread-count="3">
-  (use "classes", never "methods": tests in one class share a browser variable)
+  Test case ids (see docs/MONITORING_TEST_CASES.md for the steps and expected results):
+      TC_MON_001 - 005   chips, pagination, search
+      TC_MON_101 - 108   Asset Details, Live Tracking, Trackplay, Send Command, passcode
+      TC_MON_201 - 210   Advanced Filter, one case per filter
+      TC_MON_301         CSV / XLSX / PDF download
+      (all in the one class MonitoringTest)
+
+  Run only part of it by choosing groups (uncomment the <groups> block below):
+      smoke           quick health check (TC_MON_001, TC_MON_101)
+      chips, pagination, search, asset-details, live-tracking, trackplay, command, passcode,
+      filter, export
+      real-command    TC_MON_108 - sends REAL Unlock / Lock commands to a device. Exclude it to be safe.
+
+  Speed: see the ui.* settings in src/test/resources/config.properties
+         (ui.demo.mode=false = fastest run, no banner and no pauses).
+
+  Do not run in parallel: BaseTest starts ONE browser for the whole suite.
 -->
 <suite name="Monitoring Suite" verbose="2">
-<listeners>
-<listener class-name="com.routeye.framework.listeners.TestListener"/>
-<listener class-name="com.routeye.framework.listeners.FailurePrinter"/>
-</listeners>
-<test name="Monitoring">
-<classes>
-<class name="com.routeye.tests.MonitoringTest"/>
-<class name="com.routeye.tests.AssetDetailsTest"/>
-<class name="com.routeye.tests.MonitoringExportTest"/>
-<class name="com.routeye.tests.MonitoringAdvancedFilterTest"/>
-</classes>
-</test>
+    <listeners>
+        <listener class-name="com.routeye.framework.listeners.TestListener"/>
+        <listener class-name="com.routeye.framework.listeners.FailurePrinter"/>
+    </listeners>
+    <test name="Monitoring" preserve-order="true">
+        <!--
+        <groups>
+            <run>
+                <exclude name="real-command"/>
+            </run>
+        </groups>
+        -->
+        <classes>
+            <class name="com.routeye.tests.MonitoringTest"/>
+        </classes>
+    </test>
 </suite>

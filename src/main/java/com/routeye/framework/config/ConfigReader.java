@@ -1,4 +1,4 @@
-  package com.routeye.framework.config;
+package com.routeye.framework.config;
 
 import java.io.FileInputStream;
 import java.io.IOException;
