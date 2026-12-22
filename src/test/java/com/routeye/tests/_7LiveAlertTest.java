@@ -12,7 +12,7 @@ import org.testng.asserts.SoftAssert;
 import java.nio.file.Path;
 import java.util.*;
 
-public class LiveAlertTest extends BaseTest {
+public class _7LiveAlertTest extends BaseTest {
 
     /** Every alert tab is exported in all three formats: {format, extension}. */
     private static final String[][] FORMATS = {{"PDF", ".pdf"}, {"EXCEL", ".xlsx"}, {"CSV", ".csv"}};

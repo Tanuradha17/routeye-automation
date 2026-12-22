@@ -36,7 +36,7 @@
         </groups>
         -->
         <classes>
-            <class name="com.routeye.tests.MonitoringTest"/>
+            <class name="com.routeye.tests._6MonitoringTest"/>
         </classes>
     </test>
 </suite>

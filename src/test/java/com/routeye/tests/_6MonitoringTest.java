@@ -56,7 +56,7 @@ import java.util.stream.Collectors;
  * to also export after every other filter (one format each time, rotating), or filter.export.all.formats=true
  * for all three formats every time.
  */
-public class MonitoringTest extends BaseTest {
+public class _6MonitoringTest extends BaseTest {
 
     private static final int PAGE_SIZE = 10;
     private static final String UNKNOWN_IMEI = "000000000000001";
