@@ -1,6 +1,7 @@
 package com.routeye.framework.models;
 
-public class SettingRequest {
+
+public class DeviceRequest {
 	private String deviceModelName;
     private String manufacturerName;
     private String deviceType;
@@ -11,7 +12,7 @@ public class SettingRequest {
         return deviceModelName;
     }
 
-    public SettingRequest setDeviceModelName(String deviceModelName) {
+    public DeviceRequest setDeviceModelName(String deviceModelName) {
         this.deviceModelName = deviceModelName;
         return this;
     }
@@ -20,7 +21,7 @@ public class SettingRequest {
         return manufacturerName;
     }
 
-    public SettingRequest setManufacturerName(String manufacturerName) {
+    public DeviceRequest setManufacturerName(String manufacturerName) {
         this.manufacturerName = manufacturerName;
         return this;
     }
@@ -29,7 +30,7 @@ public class SettingRequest {
         return deviceType;
     }
 
-    public SettingRequest setDeviceType(String deviceType) {
+    public DeviceRequest setDeviceType(String deviceType) {
         this.deviceType = deviceType;
         return this;
     }
@@ -38,7 +39,7 @@ public class SettingRequest {
         return ipAddress;
     }
 
-    public SettingRequest setIpAddress(String ipAddress) {
+    public DeviceRequest setIpAddress(String ipAddress) {
         this.ipAddress = ipAddress;
         return this;
     }
@@ -47,12 +48,18 @@ public class SettingRequest {
         return port;
     }
 
-    public SettingRequest setPort(String port) {
+    public DeviceRequest setPort(String port) {
         this.port = port;
         return this;
     }
 
 	
-
-	
 }
+
+
+
+
+
+
+
+

@@ -123,9 +123,10 @@
 
 package com.routeye.framework.pages;
 
+import com.routeye.framework.pages.common.BaseListPage;
 import com.routeye.framework.utils.WaitUtils;
 import org.openqa.selenium.By;
-import org.openqa.selenium.ElementClickInterceptedException;   // NEW
+import org.openqa.selenium.ElementClickInterceptedException;    // NEW
 import org.openqa.selenium.StaleElementReferenceException;
 import org.openqa.selenium.TimeoutException;                     // NEW
 import org.openqa.selenium.WebDriver;
@@ -168,7 +169,24 @@ public abstract class BasePage {
     protected void click(WebElement element) {
         element.click();
     }
-    protected void type(By locator, String text) {
+    
+    /** Clicks a Settings tab. If a toast is covering it, waits for it to fade, then falls back to a JS click. */
+    protected void clickTab(By tab) {
+        WebElement el = waitUtils.waitForClickable(tab);
+        try {
+            el.click();
+        } catch (ElementClickInterceptedException e) {
+            BaseListPage.pause(2000);                                    // let the toast disappear
+            try {
+                waitUtils.waitForClickable(tab).click();
+            } catch (ElementClickInterceptedException again) {
+                ((JavascriptExecutor) driver).executeScript(
+                        "arguments[0].click();", driver.findElement(tab));
+            }
+        }
+    }
+    
+	protected void type(By locator, String text) {
         WebElement el = waitUtils.waitForVisible(locator);
         el.clear();
         el.sendKeys(text);

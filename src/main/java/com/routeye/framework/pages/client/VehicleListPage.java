@@ -1,12 +1,17 @@
+
 package com.routeye.framework.pages.client;
 
 import org.openqa.selenium.By;
 import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebDriver;
 
-import com.routeye.framework.pages.BasePage;
+import com.routeye.framework.pages.common.BaseListPage;
 
-public class SettingListPage extends BasePage {
+/**
+ * Settings -> Devices list page. Table reading, search, sort, filter, export (by text)
+ * and pagination come from BaseListPage.
+ */
+public class VehicleListPage extends BaseListPage {
 
     /** Export menu options, with the file extension(s) each one should download as. */
     public enum ExportFormat {
@@ -25,62 +30,61 @@ public class SettingListPage extends BasePage {
         }
     }
 
-    private final By devicesTab = By.cssSelector("div[role='tab'][data-tab-label='Devices']");
+    private final By vehicleTab = By.cssSelector("div[role='tab'][data-tab-label='Vehicles']");
     private final By addButton = By.xpath("//button[normalize-space()='+ Add']");
-    private final By exportButton = By.xpath("//span[normalize-space()='Export']");
-    private final By searchInput = By.cssSelector("input[placeholder='Search for device']");
+    private final By toolbarExport = By.xpath("//span[normalize-space()='Export']");
 
-    public SettingListPage(WebDriver driver) {
+    public VehicleListPage(WebDriver driver) {
         super(driver);
     }
 
-    public SettingListPage goToDevicesTab() {
-        click(devicesTab);
+    public VehicleListPage goVehicleTab() {
+        click(vehicleTab);
         return this;
     }
 
     /** @return a fresh AddDevicePage, since clicking this opens the Add Device form */
-    public AddSettingPage clickAdd() {
+    public AddVehiclePage clickAdd() {
         click(addButton);
-        return new AddSettingPage(driver);
+        return new AddVehiclePage(driver);
     }
 
     /**
      * Waits until the list toolbar is showing. After saving a device this
      * doubles as the check that the app returned to the list.
      */
-    public SettingListPage waitUntilLoaded() {
-        waitUtils.waitForVisible(exportButton);
+    public VehicleListPage waitUntilLoaded() {
+        waitUtils.waitForVisible(toolbarExport);
         return this;
     }
 
-    /** Opens the Export menu and clicks the given format. */
+    /** Same as exportAs(String) - lets older code pass the enum. */
     public void exportAs(ExportFormat format) {
-        click(exportButton);
-        By option = By.xpath("//button[.//span[normalize-space()='" + format.name() + "']]");
-        click(option);
-    }
-
-    public void search(String term) {
-        type(searchInput, term);
+        exportAs(format.name());
     }
 
     /** True if a visible cell on the list shows exactly this text (model name, manufacturer, IP...). */
     public boolean isCellShown(String text) {
-        return isDisplayed(deviceCell(text));
+        return isDisplayed(vehicleCell(text));
     }
 
     /** True if no visible cell shows this device model name (waits for it to disappear). */
-    public boolean isDeviceNotListed(String deviceModelName) {
+    public boolean isVehicleNotListed(String vehicleBrandName) {
         try {
-            return waitUtils.waitForInvisible(deviceCell(deviceModelName));
+            return waitUtils.waitForInvisible(vehicleCell(vehicleBrandName));
         } catch (TimeoutException e) {
             return false;
         }
     }
+    
+    /** Kept so existing tests keep compiling - same as search(text). */
+    public VehicleListPage searchDevice(String text) {
+        search(text);
+        return this;
+    }
 
-    private By deviceCell(String deviceModelName) {
-        return By.xpath("//*[normalize-space(text())='" + deviceModelName + "']");
+    private By vehicleCell(String vehicleBrandName) {
+        return By.xpath("//*[normalize-space(text())='" + vehicleBrandName + "']");
     }
 }
 

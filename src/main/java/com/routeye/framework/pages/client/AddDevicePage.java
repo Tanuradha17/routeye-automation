@@ -3,11 +3,11 @@ package com.routeye.framework.pages.client;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 
-import com.routeye.framework.models.SettingRequest;
+import com.routeye.framework.models.DeviceRequest;
 import com.routeye.framework.pages.BasePage;
 
 
-public class AddSettingPage extends BasePage {
+public class AddDevicePage extends BasePage {
 
     private final By deviceModelNameInput =
             By.cssSelector("input[placeholder='Enter device model name']");
@@ -20,11 +20,11 @@ public class AddSettingPage extends BasePage {
 
     private final By saveButton = By.xpath("//button[normalize-space()='Save']");
 
-    public AddSettingPage(WebDriver driver) {
+    public AddDevicePage(WebDriver driver) {
         super(driver);
     }
 
-    public void fillAndSubmit(SettingRequest request) {
+    public void fillAndSubmit(DeviceRequest request) {
         type(deviceModelNameInput, request.getDeviceModelName());
         type(manufacturerNameInput, request.getManufacturerName());
         selectFromDropdown(deviceTypeCombobox, request.getDeviceType());
