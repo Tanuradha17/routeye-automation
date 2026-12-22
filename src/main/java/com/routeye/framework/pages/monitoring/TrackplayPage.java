@@ -36,7 +36,7 @@ public class TrackplayPage extends BasePage {
     /** What is currently typed in the page's input boxes (to see what Trackplay pre-filled). */
     public List<String> inputValues() {
         List<String> values = new ArrayList<>();
-        for (WebElement input : driver.findElements(By.tagName("input"))) {
+        for (WebElement input : withoutImplicitWait(() -> driver.findElements(By.tagName("input")))) {
             try {
                 String value = input.getAttribute("value");
                 if (value != null && !value.isEmpty()) {
@@ -50,7 +50,7 @@ public class TrackplayPage extends BasePage {
     }
 
     private boolean anyInputHolds(String imei) {
-        for (WebElement input : driver.findElements(By.tagName("input"))) {
+        for (WebElement input : withoutImplicitWait(() -> driver.findElements(By.tagName("input")))) {
             try {
                 String value = input.getAttribute("value");
                 if (value != null && value.contains(imei)) {
@@ -64,8 +64,9 @@ public class TrackplayPage extends BasePage {
     }
 
     private boolean textShows(String imei) {
-        return !driver.findElements(
-                By.xpath("//*[contains(normalize-space(text()),'" + imei + "')]")).isEmpty();
+        // instant look: while Trackplay is still filling in the IMEI this finds nothing, and a normal
+        // findElements would then sit out the whole 20 second implicit wait on every poll
+        return existsNow(By.xpath("//*[contains(normalize-space(text()),'" + imei + "')]"));
     }
 
     /** Waits up to the given seconds for the IMEI to appear in a search box or on the page. */
@@ -87,11 +88,12 @@ public class TrackplayPage extends BasePage {
 
     /** Clicks the "Load Track" button. */
     public void loadTrack() {
-        click(By.xpath("//button[contains(translate(normalize-space(.),"
-                + "'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz'),'load track')]"));
+        clickStep(By.xpath("//button[contains(translate(normalize-space(.),"
+                + "'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz'),'load track')]"),
+                "Click Load Track");
     }
 
     public void clickBack() {
-        click(backButton);
+        clickStep(backButton, "Click Back (return to Monitoring)");
     }
 }
