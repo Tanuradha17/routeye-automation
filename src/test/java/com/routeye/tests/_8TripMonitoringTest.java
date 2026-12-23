@@ -26,7 +26,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Trip Monitoring (/trips/trip-monitoring).
+ * Trip Monitoringa (/trips/trip-monitoring).
  *
  *   TC_TRIPMON_001  screen opens with the status tabs and the list
  *   TC_TRIPMON_002  every status tab's number matches the trips its list shows

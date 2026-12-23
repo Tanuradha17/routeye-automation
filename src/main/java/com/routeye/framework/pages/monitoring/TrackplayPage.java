@@ -11,7 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Trackplay, as reached from the Monitoring Asset Details panel. It opens
+ * Trackplay,a  as reached from the Monitoring Asset Details panel. It opens
  * already searched for the IMEI of the asset you came from, and has a Back
  * button that returns to Monitoring.
  */

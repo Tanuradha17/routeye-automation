@@ -37,7 +37,7 @@ public class LoginPage extends BasePage {
     }
 
     /**
-     * Automation logs in many times, so the user soon has the maximum number of sessions open and the app answers
+     * Automation a logs in many times, so the user soon has the maximum number of sessions open and the app answers
      * Sign in with the "User Session Management" dialog instead of logging in. When that happens: click
      * Logout All (this ends the old sessions), then Sign in again. If the page cleared the username / password
      * meanwhile, they are typed again first. Nothing happens when the login simply goes through.
