@@ -65,7 +65,7 @@ public class AddClientPage extends BasePage {
         type(cityNameInput, request.getCityName());
         selectFromDropdown(statusCombobox, request.getStatus());
 
-        // Remark intentionally skipped - optional field, no locator captured yet
+        // Remark intentionally skipped - optional field, no locator captured ye
 
         clickSave();
     }

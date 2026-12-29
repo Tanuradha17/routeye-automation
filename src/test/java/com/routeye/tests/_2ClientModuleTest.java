@@ -24,6 +24,8 @@ public class _2ClientModuleTest extends BaseTest {
     private static final String COL_NAME = "CLIENT NAME";
 
     private ClientListPage clientList;
+    
+    //New
 
     @BeforeClass(alwaysRun = true)
     public void openClientsPage() {

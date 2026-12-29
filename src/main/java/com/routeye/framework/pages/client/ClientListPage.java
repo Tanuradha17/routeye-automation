@@ -37,6 +37,7 @@ public class ClientListPage extends BaseListPage {
         return this;
     }
 
+    //new
     /** Returns true if a client with this exact name appears in the list. */
     public boolean isClientPresent(String clientName) {
         By clientRow = By.xpath("//*[normalize-space(text())='" + clientName + "']");
