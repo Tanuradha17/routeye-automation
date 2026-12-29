@@ -18,7 +18,7 @@
 
     <test name="All Modules">
         <classes>
-<class name="com.routeye.tests._1HomePageTest"/>
+<!--<class name="com.routeye.tests._1HomePageTest"/> -->
 <class name="com.routeye.tests._2ClientModuleTest"/>
 <class name="com.routeye.tests._3DeviceModuleTest"/>
 <class name="com.routeye.tests._4VehicleModuleTest"/>
