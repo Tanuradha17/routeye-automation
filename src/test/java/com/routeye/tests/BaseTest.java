@@ -80,7 +80,7 @@ public class BaseTest {
     
     
 
-<<<<<<< HEAD
+
     /**
      * If the app logged us out in the middle of the run (the session expired), the browser is back on the
      * login page. Log in again before the next test starts, so one lost session does not make every later
@@ -111,8 +111,7 @@ public class BaseTest {
      * on the banner at the top of the page, so whoever is watching knows which case is running.
      * Runs after ensureDriverReady (a superclass method runs first); subclasses add their own set-up after it.
      */
-=======
->>>>>>> branch 'main' of https://github.com/Tanuradha17/routeye-automation
+
     @BeforeMethod(alwaysRun = true)
     public void announceTestCase(Method method) {
         Test test = method.getAnnotation(Test.class);
