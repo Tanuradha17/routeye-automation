@@ -34,6 +34,31 @@ public class BaseTest {
     }
 
     /**
+     * If the app logged us out in the middle of the run (the session expired), the browser is back on the
+     * login page. Log in again before the next test starts, so one lost session does not make every later
+     * test fail or skip. Runs for every test of every class, before the class's own @BeforeMethod set-up.
+     * Does nothing before the first login (a login test must be able to start on the login page).
+     */
+    @BeforeMethod(alwaysRun = true)
+    public void recoverLostSession() {
+        if (loggedIn && sessionLost()) {
+            System.out.println("[session] the app logged us out - logging in again before the next test");
+            loggedIn = false;
+            ensureLoggedIn();
+        }
+    }
+
+    /** True when the browser is on the login page. */
+    private boolean sessionLost() {
+        try {
+            String url = driver.getCurrentUrl().toLowerCase();
+            return url.contains("/auth/login") || url.endsWith("/login") || url.contains("/login?");
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+
+    /**
      * Puts the test case's id and name (the @Test description, e.g. "TC_MON_204 | Speed filter ...")
      * on the banner at the top of the page, so whoever is watching knows which case is running.
      * Runs after ensureDriverReady (a superclass method runs first); subclasses add their own set-up after it.
@@ -60,7 +85,12 @@ public class BaseTest {
         UiPacer.result(driver, text);
     }
 
+    /** Logs in the first time, and again whenever the session has been lost. */
     protected void ensureLoggedIn() {
+        if (loggedIn && sessionLost()) {
+            System.out.println("[session] logged out - logging in again");
+            loggedIn = false;
+        }
         if (!loggedIn) {
             new LoginPage(driver).loginUsingSavedSessionOrCredentials(
                     ConfigReader.get("test.username"), ConfigReader.get("test.password"));
