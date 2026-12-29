@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Runs every module in ONE run, one class after another, in the order listed.
+  Everything is inside a single <test> so TestNG treats it as one run: a browser that is created once for the
+  run (see BaseTest) and a single login are shared by all the classes.
+
+  Run it: right-click this file in Eclipse -> Run As -> TestNG Suite.
+  Add or remove a module by adding or deleting its <class> line.
+  Never use parallel="methods" - tests in one class share a browser.
+-->
+<suite name="All Modules" verbose="2">
+
+    <listeners>
+        <listener class-name="com.routeye.framework.listeners.TestListener"/>
+        <listener class-name="com.routeye.framework.listeners.FailurePrinter"/>
+        <listener class-name="com.routeye.framework.listeners.PdfReportListener"/>
+    </listeners>
+
+    <test name="All Modules">
+        <classes>
+<class name="com.routeye.tests._1HomePageTest"/>
+<class name="com.routeye.tests._2ClientModuleTest"/>
+<class name="com.routeye.tests._3DeviceModuleTest"/>
+<class name="com.routeye.tests._4VehicleModuleTest"/>
+<class name="com.routeye.tests._5TripRatesModuleTest"/>
+<class name="com.routeye.tests._6MonitoringTest"/>
+<class name="com.routeye.tests._7LiveAlertTest"/>
+<class name="com.routeye.tests._8TripMonitoringTest"/>
+        </classes>
+    </test>
+
+</suite>
