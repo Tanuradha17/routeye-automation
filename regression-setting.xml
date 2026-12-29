@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+
+  <!--
+    <test name="Smoke Tests">
+        <classes>
+            <class name="com.routeye.tests.HomePageTest"/>
+        </classes>
+    </test>
+    
+    
+    
+    <test name="Settings Setup Flow" parallel="false">
+	  <classes>
+		<class name="com.routeye.tests._2ClientModuleTest"/>
+		<class name="com.routeye.tests._3DeviceModuleTest"/>
+		<class name="com.routeye.tests._4VehicleTest"/>
+		<class name="com.routeye.tests._5TripRatesModuleTest"/>
+		<class name="com.routeye.tests._8TelecomModuleTest"/>
+		<class name="com.routeye.tests._9TelecomOperatorModuleTest"/>
+		
+	  </classes>
+    </test>
+	
+-->
+
+
+
+<suite name="Routeye Regression Suite"
+       parallel="classes"
+       thread-count="6"
+       verbose="2">
+
+
+    <listeners>
+        <listener class-name="com.routeye.framework.listeners.TestListener"/>
+    </listeners>
+
+    <test name="Regression Testing">
+
+        <classes>
+            <class name="com.routeye.tests._2ClientModuleTest"/>
+            <class name="com.routeye.tests._3DeviceModuleTest"/>
+            <class name="com.routeye.tests._4VehicleModuleTest"/>
+            <class name="com.routeye.tests._5TripRatesModuleTest"/>
+            <class name="com.routeye.tests._8TelecomModuleTest"/>
+            <class name="com.routeye.tests._9TelecomOperatorModuleTest"/>
+        </classes>
+
+    </test>
+</suite>
+    
+
