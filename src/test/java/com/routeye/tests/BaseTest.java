@@ -1,176 +1,9 @@
-//package com.routeye.tests;
-//
-//import com.routeye.framework.config.ConfigReader;
-//import com.routeye.framework.core.DriverFactory;
-//import com.routeye.framework.pages.LoginPage;
-//import com.routeye.framework.utils.UiPacer;
-//import org.openqa.selenium.WebDriver;
-//import org.testng.annotations.AfterSuite;
-//import org.testng.annotations.BeforeMethod;
-//import org.testng.annotations.BeforeSuite;
-//import org.testng.annotations.Test;
-//
-//import java.lang.reflect.Method;
-//
-//public class BaseTest {
-//
-//    protected static WebDriver driver;
-//    private static boolean loggedIn = false;
-//
-//    @BeforeSuite(alwaysRun = true)
-//    public void suiteSetUp() {
-//        DriverFactory.initDriver();
-//        driver = DriverFactory.getDriver();
-//        loggedIn = false;
-//    }
-//
-//    @BeforeMethod(alwaysRun = true)
-//    public void ensureDriverReady() {
-//        if (driver == null) {
-//            DriverFactory.initDriver();
-//            driver = DriverFactory.getDriver();
-//            loggedIn = false;
-//        }
-//    }
-//
-//    /**
-//     * Puts the test case's id and name (the @Test description, e.g. "TC_MON_204 | Speed filter ...")
-//     * on the banner at the top of the page, so whoever is watching knows which case is running.
-//     * Runs after ensureDriverReady (a superclass method runs first); subclasses add their own set-up after it.
-//     */
-//    @BeforeMethod(alwaysRun = true)
-//    public void announceTestCase(Method method) {
-//        Test test = method.getAnnotation(Test.class);
-//        String title = (test != null && !test.description().isEmpty()) ? test.description() : method.getName();
-//        System.out.println();
-//        System.out.println("=== " + title + " ===");
-//        UiPacer.headline(driver, title);
-//    }
-//
-//    /**
-//     * One named step of a test case. Prints "[step] ..." to the Console AND shows it on the page,
-//     * then waits one beat, so every step is both readable and traceable in the log.
-//     */
-//    protected void step(String text) {
-//        UiPacer.note(driver, text);
-//    }
-//
-//    /** A check was made / something was applied: say so and hold long enough to read the screen. */
-//    protected void showResult(String text) {
-//        UiPacer.result(driver, text);
-//    }
-//
-//    protected void ensureLoggedIn() {
-//        if (!loggedIn) {
-//            new LoginPage(driver).loginUsingSavedSessionOrCredentials(
-//                    ConfigReader.get("test.username"), ConfigReader.get("test.password"));
-//            loggedIn = true;
-//        }
-//    }
-//
-//    @AfterSuite(alwaysRun = true)
-//    public void suiteTearDown() {
-//        DriverFactory.quitDriver();
-//        driver = null;
-//        loggedIn = false;
-//    }
-//}
-
-
-
-
-
-
-
-
-
-//
-//package com.routeye.tests;
-//
-//import com.routeye.framework.config.ConfigReader;
-//import com.routeye.framework.core.DriverFactory;
-//import com.routeye.framework.pages.LoginPage;
-//import com.routeye.framework.utils.UiPacer;
-//import org.openqa.selenium.WebDriver;
-//import org.testng.annotations.AfterClass;
-//import org.testng.annotations.BeforeClass;
-//import org.testng.annotations.BeforeMethod;
-//import org.testng.annotations.Test;
-//
-//import java.lang.reflect.Method;
-//
-//public class BaseTest {
-//
-//    /** One browser per test class (and per thread), so classes can run in parallel. NOT static. */
-//    protected WebDriver driver;
-//    private boolean loggedIn = false;
-//
-//    @BeforeClass(alwaysRun = true)
-//    public void classSetUp() {
-//        DriverFactory.initDriver();
-//        driver = DriverFactory.getDriver();
-//        loggedIn = false;
-//        System.out.println("Browser for " + getClass().getSimpleName()
-//                + " | thread " + Thread.currentThread().getName() + " | driver " + driver.hashCode());
-//    }
-//
-//    @BeforeMethod(alwaysRun = true)
-//    public void ensureDriverReady() {
-//        if (driver == null) {
-//            DriverFactory.initDriver();
-//            driver = DriverFactory.getDriver();
-//            loggedIn = false;
-//        }
-//    }
-//
-//    @BeforeMethod(alwaysRun = true)
-//    public void announceTestCase(Method method) {
-//        Test test = method.getAnnotation(Test.class);
-//        String title = (test != null && !test.description().isEmpty()) ? test.description() : method.getName();
-//        System.out.println();
-//        System.out.println("=== " + title + " ===");
-//        UiPacer.headline(driver, title);
-//    }
-//
-//    protected void step(String text) {
-//        UiPacer.note(driver, text);
-//    }
-//
-//    protected void showResult(String text) {
-//        UiPacer.result(driver, text);
-//    }
-//
-//    protected void ensureLoggedIn() {
-//        if (!loggedIn) {
-//            new LoginPage(driver).loginUsingSavedSessionOrCredentials(
-//                    ConfigReader.get("test.username"), ConfigReader.get("test.password"));
-//            loggedIn = true;
-//        }
-//    }
-//
-//    @AfterClass(alwaysRun = true)
-//    public void classTearDown() {
-//        DriverFactory.quitDriver();
-//        driver = null;
-//        loggedIn = false;
-//    }
-//}
-
-
-
-
-
-// New one -----------------------------------------------------------------
-
-
-
-
-
 package com.routeye.tests;
 
 import com.routeye.framework.config.ConfigReader;
 import com.routeye.framework.core.DriverFactory;
 import com.routeye.framework.pages.LoginPage;
+import com.routeye.framework.utils.PopupGuard;
 import com.routeye.framework.utils.UiPacer;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WindowType;
@@ -179,6 +12,7 @@ import org.testng.annotations.AfterSuite;
 import org.testng.annotations.BeforeClass;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
+
 
 import java.lang.reflect.Method;
 import java.util.concurrent.locks.ReentrantLock;
@@ -193,13 +27,15 @@ public class BaseTest {
     protected WebDriver driver;                          // per class in windows mode; the shared window in tabs mode
     private String myTab;                                // this class's tab (tabs mode)
     private boolean loggedIn = false;
+    
+    
 
     @BeforeClass(alwaysRun = true)
     public void classSetUp() {
         if (TABS) {
-            TAB_LOCK.lock();                             // classes take turns: one browser cannot serve two at once
+            TAB_LOCK.lock();                        // classes take turns: one browser cannot serve two at once
             synchronized (BaseTest.class) {
-                if (sharedWindow == null) {
+             if (sharedWindow == null) {
                     DriverFactory.initDriver();
                     sharedWindow = DriverFactory.getDriver();
                 }
@@ -225,7 +61,24 @@ public class BaseTest {
         if (TABS) {
             driver.switchTo().window(myTab);             // make sure we are on this class's tab
         }
+        
+       
     }
+    
+  
+    private boolean popupChecked = false;
+
+    @BeforeMethod(alwaysRun = true)
+    public void closePopups() {
+        if (!popupChecked) {
+            PopupGuard.waitAndDismiss(driver, 4);
+            popupChecked = true;
+        } else {
+            PopupGuard.dismissIfShown(driver);
+        }
+    }
+    
+    
 
     @BeforeMethod(alwaysRun = true)
     public void announceTestCase(Method method) {
